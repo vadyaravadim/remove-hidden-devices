@@ -13,6 +13,16 @@ went backwards once early on, so release order and version order disagree in thi
 
 ## [Unreleased]
 
+### Added
+
+- Software devices are now marked in the list and in the grid (`Software device: Windows might not bring it back`).
+  Many have no plug to reconnect, so removing one by mistake could be hard to undo. You can still pick them.
+
+### Fixed
+
+- SECURITY.md said the script picks devices by their `Unknown` status. Since 1.2.0 it lists devices that Windows
+  reports as not present, and you pick which to remove.
+
 ## [1.3.0] - 2026-11-12
 
 ### Added

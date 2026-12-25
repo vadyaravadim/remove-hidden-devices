@@ -2,10 +2,10 @@
 
 # Remove Hidden Devices
 
-**Clean out ghost devices. Declutter Device Manager. One confirmation.**
+**Remove ghost devices from Windows Device Manager. You pick which ones go.**
 
-An open-source PowerShell script that removes **ghost / hidden devices** (devices that are no longer present) from Windows Device Manager — leftovers from every USB stick, headset, and dongle you ever plugged in.
-Zero install. Zero dependencies. You see the full list before anything is removed.
+An open-source PowerShell script for the grayed-out entries that unplugged USB sticks, headsets and dongles leave in Device Manager. Windows calls them hidden devices.
+Nothing to install. You see the full list first. Run it with `-Status` to list them and remove nothing. Removal works on Windows 11 and Windows 10 version 2004 or later.
 
 [![ci](https://img.shields.io/github/actions/workflow/status/vadyaravadim/remove-hidden-devices/ci.yml?label=ci&logo=powershell)](https://github.com/vadyaravadim/remove-hidden-devices/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -50,7 +50,7 @@ cd remove-hidden-devices
 .\Run.bat
 ```
 
-**Or download the ZIP** (no PowerShell needed): click **Code ▸ Download ZIP** at the top of this page, unzip, then double-click **`Run.bat`**.
+**Or download the ZIP** (no commands to type): click **Code ▸ Download ZIP** at the top of this page, unzip, then double-click **`Run.bat`**.
 
 Whichever method you use: click **Yes** on the UAC prompt (the script requests admin rights on its own), then pick the devices to remove in the grid (`Ctrl+A` for all) and click **OK**.
 
@@ -96,9 +96,9 @@ Removing 3 device(s)...
 
 ## The Problem: Ghost Devices
 
-Windows keeps a registry entry for **every device ever connected** — each USB stick, phone, headset, VM adapter, and docking station stays behind as a hidden "ghost" entry after you unplug it. Over the years they pile up into hundreds of stale entries.
+Unplug a USB stick, phone, headset or docking station, and its registry entry usually stays behind as a hidden "ghost" device. Virtual adapters from VM software can leave one too. Plug in enough hardware over the years and the list gets long.
 
-**What it fixes:** a Device Manager full of greyed-out duplicates (`USB Composite Device`, `Unknown Device`, …). Nothing more: it makes no speed or latency claim.
+**What it fixes:** a Device Manager full of grayed-out duplicates (`USB Composite Device`, `Unknown Device`, …). Nothing more. We have not measured any effect on speed or latency, so we claim none.
 
 ## Requirements
 
@@ -112,12 +112,12 @@ Windows keeps a registry entry for **every device ever connected** — each USB 
 
 The script uses two documented, built-in tools — no third-party binaries:
 
-- [`Get-PnpDevice`](https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice) lists all Plug and Play devices; devices that are no longer present report `Present = False` — the same ghost entries Device Manager greys out under *Show hidden devices*
-- [`pnputil /remove-device <InstanceId>`](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax) removes each device node from the system
+- [`Get-PnpDevice`](https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice) lists all Plug and Play devices; devices that are no longer present report `Present = False` — the same ghost entries Device Manager grays out under *Show hidden devices*
+- [`pnputil /remove-device <InstanceId>`](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax) removes each device node you picked
 
 ## Verify
 
-Open **Device Manager** → **View ▸ Show hidden devices**: the greyed-out ghost entries are gone. Or run the script with `-Status` — it reports `No hidden devices found.`
+Open **Device Manager** → **View ▸ Show hidden devices**: the entries you removed are gone. Or run the script with `-Status`: it lists what is left, or reports `No hidden devices found.`
 
 ## Full Cleanup: Leftover Drivers
 
@@ -130,23 +130,33 @@ Removing the devices does not remove their driver packages from the DriverStore.
 
 ### What are hidden (ghost) devices?
 
-Registry entries for hardware that was connected at some point but is not present now. Device Manager hides them by default; *View ▸ Show hidden devices* reveals them as greyed-out entries. They serve no purpose once the hardware is gone.
+Registry entries for devices that were on this PC at some point but are not present now. Device Manager hides them by default; *View ▸ Show hidden devices* reveals them as grayed-out entries. An entry can still hold that device's settings, so remove it only if you are done with that device.
 
 ### Is it safe to remove them?
 
-The script only targets devices Windows reports as not present. Hardware that is connected and working is not in the list, and a device that is connected again while the list is open is skipped. Still, **pick only what you want gone**: removal is permanent, there is no undo file. A monitor you plug into another port, or switch off, shows up as a ghost too, and its entry holds per-monitor settings such as an EDID override or a color profile.
+Yes, for hardware you no longer use. The script only targets devices Windows reports as not present. Hardware that is connected and working is not in the list, and a device that is connected again while the list is open is skipped. Still, **pick only what you want gone**: removal is permanent, there is no undo file. A monitor you plug into another port, or switch off, shows up as a ghost too, and its entry holds per-monitor settings such as an EDID override or a color profile.
+
+Leave software devices alone unless you know what they are. Their `InstanceId` in the grid starts with `ROOT\`, `SWD\` or `SW\`. Windows might not reinstall them automatically.
 
 ### What happens if I remove a device I still use sometimes?
 
-Nothing dramatic — Windows re-detects it and reinstalls the driver the next time you plug it in. You may need to redo per-device settings (e.g. a manually assigned COM port number).
+Windows detects it as new hardware and sets it up again the next time you plug it in. You may need to redo per-device settings (e.g. a manually assigned COM port number). Software devices are the exception: they might not come back on their own.
 
 ### Do I need to restart?
 
-Usually not. If Windows needs a restart to finish removing a device, `pnputil` reports it and the script tells you to restart. It never restarts the computer on its own.
+Only if the script tells you to. If Windows needs a restart to finish removing a device, `pnputil` reports it and the script tells you to restart. It never restarts the computer on its own.
 
 ### How is this different from clicking through Device Manager manually?
 
-Device Manager makes you right-click ▸ Uninstall each ghost entry one by one — painful with hundreds of them. This script removes the ones you pick in one pass, using the same underlying mechanism.
+Device Manager makes you right-click ▸ Uninstall each ghost entry one by one. This script removes the ones you pick in one pass.
+
+### How is this different from Device Cleanup Tool?
+
+[Device Cleanup Tool](https://www.uwe-sieber.de/misc_tools_e.html) by Uwe Sieber is a freeware program that does the same job with more options. Choose it if you want software devices left out by default. Its command-line version can also remove only devices unused for, say, a year, and it creates a restore point unless you turn that off. Choose this script if you want a short script you can read before you run it, with removal done by Windows' own `pnputil`.
+
+### Can it remove old COM ports?
+
+Yes. In the grid, pick the entries with class `Ports`. Windows 10 version 1903 and later also frees the COM number when a port is uninstalled, [according to Uwe Sieber](https://www.uwe-sieber.de/misc_tools_e.html). We have not tested that part with this script.
 
 ### How do I remove the script itself?
 
@@ -166,7 +176,7 @@ Same idea across the series: one transparent PowerShell script, no binaries, you
 
 ## Disclaimer
 
-Device removal is permanent — there is no undo file. Review the device list carefully before clicking OK. Reconnecting the hardware makes Windows reinstall it. Use at your own risk.
+Device removal is permanent — there is no undo file. Review the device list carefully before clicking OK. Reconnecting the hardware makes Windows set it up again, without the settings its old entry held. Software devices might not come back on their own. Use at your own risk.
 
 ## License
 
@@ -175,8 +185,6 @@ Device removal is permanent — there is no undo file. Review the device list ca
 ---
 
 <div align="center">
-
-If this cleaned up your Device Manager, consider giving it a ⭐
 
 [Report Issues](https://github.com/vadyaravadim/remove-hidden-devices/issues)
 

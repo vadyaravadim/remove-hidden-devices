@@ -136,7 +136,7 @@ Registry entries for devices that were on this PC at some point but are not pres
 
 Yes, for hardware you no longer use. The script only targets devices Windows reports as not present. Hardware that is connected and working is not in the list, and a device that is connected again while the list is open is skipped. Still, **pick only what you want gone**: removal is permanent, there is no undo file. A monitor you plug into another port, or switch off, shows up as a ghost too, and its entry holds per-monitor settings such as an EDID override or a color profile.
 
-Leave software devices alone unless you know what they are. Their `InstanceId` in the grid starts with `ROOT\`, `SWD\` or `SW\`. Windows might not reinstall them automatically.
+Leave software devices alone unless you know what they are. Windows might not reinstall them automatically. Versions after 1.3.0 mark them in the list and in the grid's `Note` column. In 1.2.0 and 1.3.0, look for an `InstanceId` that starts with `HTREE\ROOT\`, `ROOT\`, `SWD\` or `SW\`.
 
 ### What happens if I remove a device I still use sometimes?
 

@@ -16,8 +16,8 @@ newest version before reporting.
 
 ## Scope
 
-This script runs **with administrator rights** and removes device entries with
-`Unknown` status (hardware that is not present) via `pnputil /remove-device`.
+This script runs **with administrator rights** and removes the device entries you
+pick, out of those Windows reports as not present, via `pnputil /remove-device`.
 That is its intended purpose, not a vulnerability.
 
 In scope:

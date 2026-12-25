@@ -153,10 +153,12 @@ if (-not $ghosts) {
 Write-Host ""
 Write-Host "Found $($ghosts.Count) hidden device(s):"
 Write-Host ""
+$softwareIdPattern = '^(HTREE\\ROOT|ROOT|SWD|SW)\\'
+$softwareNote = 'Software device: Windows might not bring it back'
 foreach ($d in $ghosts) {
     # Some ghosts carry no name; the instance ID still identifies them.
     $name = if ($d.FriendlyName) { $d.FriendlyName } else { $d.InstanceId }
-    Write-Host ("   -> {0}{1}" -f $name, $(if ($d.Class) { "  [$($d.Class)]" }))
+    Write-Host ("   -> {0}{1}{2}" -f $name, $(if ($d.Class) { "  [$($d.Class)]" }), $(if ($d.InstanceId -match $softwareIdPattern) { "  ($softwareNote)" }))
 }
 Write-Host ""
 
@@ -181,7 +183,7 @@ if ($serverCore) {
 # Picked, not all-or-nothing: a ghost entry can carry settings worth keeping
 # (a monitor's EDID override or color profile, a COM port number).
 $targets = @($ghosts |
-    ForEach-Object { [PSCustomObject]@{ Name = $(if ($_.FriendlyName) { $_.FriendlyName } else { $_.InstanceId }); Class = $_.Class; InstanceId = $_.InstanceId } } |
+    ForEach-Object { [PSCustomObject]@{ Name = $(if ($_.FriendlyName) { $_.FriendlyName } else { $_.InstanceId }); Class = $_.Class; Note = $(if ($_.InstanceId -match $softwareIdPattern) { $softwareNote }); InstanceId = $_.InstanceId } } |
     Sort-Object Class, Name |
     Out-GridView -Title 'Select hidden devices to remove (Ctrl+A = all, Ctrl-click = several, Cancel = none)' -PassThru)
 if (-not $targets) {

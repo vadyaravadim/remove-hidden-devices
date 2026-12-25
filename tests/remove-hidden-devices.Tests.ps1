@@ -96,6 +96,22 @@ Describe 'whole-script run on a machine with one ghost device' {
         Should -Invoke Out-GridView -Times 1 -Exactly
     }
 
+    It 'marks software devices, and only them, in the list and in the grid' -Skip:(-not $isAdmin) {
+        Mock Get-CimInstance { [pscustomobject]@{ BuildNumber = '19041' } } -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' }
+        Mock Get-PnpDevice {
+            foreach ($id in 'ROOT\FAKE\0', 'HTREE\ROOT\0', 'SWD\FAKE\0', 'SW\{FAKE}\0', 'USB\ROOT\0') {
+                [pscustomobject]@{ Present = $false; FriendlyName = "Fake $id"; InstanceId = $id; Class = 'Fake' }
+            }
+        }
+        & $copy
+        foreach ($id in 'ROOT\FAKE\0', 'HTREE\ROOT\0', 'SWD\FAKE\0', 'SW\{FAKE}\0') {
+            Should -Invoke Out-GridView -Times 1 -Exactly -ParameterFilter { $InputObject.InstanceId -eq $id -and $InputObject.Note -like 'Software device*' }
+        }
+        Should -Invoke Out-GridView -Times 1 -Exactly -ParameterFilter { $InputObject.InstanceId -eq 'USB\ROOT\0' -and -not $InputObject.Note }
+        Should -Invoke Write-Host -Times 4 -Exactly -ParameterFilter { "$Object" -like '   -> *Software device*' }
+        Should -Invoke Write-Host -Times 1 -Exactly -ParameterFilter { "$Object" -eq '   -> Fake USB\ROOT\0  [Fake]' }
+    }
+
     It 'removes a picked device that is still not present' -Skip:(-not $isAdmin) {
         Mock Get-CimInstance { [pscustomobject]@{ BuildNumber = '19041' } } -ParameterFilter { $ClassName -eq 'Win32_OperatingSystem' }
         Mock Out-GridView { [pscustomobject]@{ Name = 'Fake ghost'; Class = 'USB'; InstanceId = 'USB\VID_FAKE\0' } }

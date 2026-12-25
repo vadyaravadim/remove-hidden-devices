@@ -17,7 +17,7 @@ Nothing to install. You see the full list first. Run it with `-Status` to list t
 
 **Part of the [RigPolice Latency Toolbox](https://rigpolice.com/system/latency-toolbox/?utm_source=github&utm_medium=readme&utm_campaign=remove-hidden-devices) — check every button and the scroll wheel with the free [Mouse Test](https://rigpolice.com/mouse/tests/mouse-test/?utm_source=github&utm_medium=readme&utm_campaign=remove-hidden-devices)**
 
-If it cleans up your Device Manager, a ⭐ helps others find it.
+If it works for you, a ⭐ helps others find it.
 
 </div>
 
@@ -185,6 +185,8 @@ Device removal is permanent — there is no undo file. Review the device list ca
 ---
 
 <div align="center">
+
+If this helped, consider giving it a ⭐
 
 [Report Issues](https://github.com/vadyaravadim/remove-hidden-devices/issues)
 

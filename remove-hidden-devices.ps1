@@ -24,7 +24,7 @@
 
 .EXTERNALSCRIPTDEPENDENCIES
 
-.RELEASENOTES https://github.com/vadyaravadim/remove-hidden-devices/blob/main/CHANGELOG.md
+.RELEASENOTES https://github.com/vadyaravadim/remove-hidden-devices/releases
 
 .PRIVATEDATA
 

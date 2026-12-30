@@ -83,6 +83,15 @@ preview leg is not required: it only warns.
   command mocked and `pnputil` stubbed on `PATH`, only when elevated, after proving the mocks reach a script
   started with `&`; keep new tests that way, contributors run them on their own PCs. Test code stays 5.1-safe:
   `Run.bat` and the elevated relaunch always run 5.1.
+- **The `live` leg only warns, and `.github/live.ps1` is what it runs here.** On every pull request and push to `main` the
+  pipeline runs that file on the real `windows-2022`, `windows-2025` and `windows-11-arm` images, under Windows PowerShell 5.1
+  and the runner's `pwsh`, with the script run by the same PowerShell. It runs the script with `-Status` and compares the list
+  with what `Get-PnpDevice` says on that machine: every non-present device has one `-> ` line with its name, its class and the
+  software-device note where its instance ID calls for one, the `Found N hidden device(s)` count matches, the banner is printed
+  once with the version of the `.VERSION` line, and the run exits 0 without an `ERROR:` line. It also checks that no device
+  disappeared and that no file appeared in the script folder or in the folder the pipeline hands over. It never proves the grid,
+  the presence re-check, a `pnputil /remove-device`, the Server Core and build stops or the `irm | iex` rerun, and it does not
+  require a hidden device to be present. It is `continue-on-error`, in no ruleset and not in the release's `needs:`.
 
 ## Release - the tag is the version
 
